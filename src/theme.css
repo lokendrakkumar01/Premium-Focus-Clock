@@ -107,7 +107,7 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .expanded .timer-panel{height:100%;min-height:100%;padding:max(12px,env(safe-area-inset-top)) 20px max(14px,env(safe-area-inset-bottom));overflow-y:auto;justify-content:center;gap:0}
 .expanded .panel-top{width:min(100%,1100px);flex-shrink:0}
 .expanded .clock-area{container-type:inline-size;width:min(88vw,62vh,1000px);max-width:100%;flex:0 0 auto;margin:clamp(4px,1vh,10px) 0}
-.expanded .clock-center{width:100%;min-width:0}
+.expanded .clock-center{width:min(94vw,1600px);min-width:0}
 .expanded .time-digits{width:100%;justify-content:center;gap:clamp(4px,1.3vw,24px);font-size:clamp(46px,min(20vw,32vh),500px)!important;letter-spacing:-.055em}
 .expanded .custom-inline{flex-wrap:wrap;justify-content:center;gap:10px;margin:5px 0 12px}
 .expanded .custom-inline label{gap:4px}
@@ -139,7 +139,8 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
   .expanded .fullscreen-btn{min-width:42px;min-height:42px;padding:8px}
   .expanded .fullscreen-btn span{display:none}
   .expanded .clock-area{width:min(88vw,65vh,720px);margin:clamp(4px,1vh,10px) 0}
-  .expanded .time-digits{font-size:clamp(44px,min(20vw,16vh),180px)!important;gap:clamp(2px,1vw,12px);letter-spacing:-.06em}
+  .expanded .clock-center{width:96vw;max-width:100%}
+  .expanded .time-digits{font-size:clamp(44px,min(19vw,20vh),180px)!important;gap:clamp(2px,1vw,12px);letter-spacing:-.06em}
   .expanded .clock-label{font-size:clamp(9px,2.4vw,13px);margin-bottom:clamp(5px,1vh,12px)}
   .expanded .clock-sub{font-size:clamp(10px,2.7vw,14px);margin-top:clamp(5px,1vh,12px)}
   .expanded .session-pips{margin-top:clamp(8px,1.5vh,16px)}
@@ -186,6 +187,24 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .posture-cue strong{font-size:10px;color:#94a3b8}
 .posture-cue.good strong{color:#6ee7b7}
 .posture-cue.adjust strong{color:#fbbf24}
+.world-clock-panel{position:relative;z-index:2;width:min(100%,620px);margin:3px 0 8px;padding:12px;border:1px solid #ffffff14;border-radius:12px;background:#0f172a8c}
+.world-clock-location{display:flex;align-items:center;gap:9px;color:#fbbf24}
+.world-clock-location>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.world-clock-location strong{overflow:hidden;color:var(--text-primary);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.world-clock-location small{overflow:hidden;color:var(--text-secondary);font:10px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
+.world-clock-location>b{color:#a7f3d0;font:600 14px 'DM Mono',monospace;white-space:nowrap}
+.world-clock-search{display:flex;align-items:center;gap:9px;margin-top:10px;padding:0 11px;min-height:43px;border:1px solid #ffffff1c;border-radius:9px;background:#0b1220;color:#94a3b8}
+.world-clock-search:focus-within{border-color:#f59e0b88;box-shadow:0 0 0 3px #f59e0b12}
+.world-clock-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-size:12px}
+.world-clock-search input::placeholder{color:#8490a4}
+.world-clock-results{position:absolute;z-index:6;top:calc(100% - 2px);left:0;right:0;max-height:min(230px,35vh);overflow-y:auto;border:1px solid #ffffff1b;border-radius:10px;background:#111b2c;box-shadow:0 18px 45px #020617aa}
+.world-clock-results button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:0;border-bottom:1px solid #ffffff0c;background:transparent;text-align:left}
+.world-clock-results button:hover,.world-clock-results button[aria-selected=true]{background:#f59e0b12}
+.world-clock-results button>span{display:flex;min-width:0;flex-direction:column;gap:3px}
+.world-clock-results button strong{overflow:hidden;color:#f8fafc;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.world-clock-results button small{overflow:hidden;color:#94a3b8;font:9px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
+.world-clock-results button>b{color:#a7f3d0;font:600 12px 'DM Mono',monospace;white-space:nowrap}
+.world-clock-results>p{margin:0;padding:13px;color:#94a3b8;font-size:11px}
 .posture-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:14px}
 .posture-button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 16px;border:1px solid #f59e0b62;border-radius:9px;color:#111827;background:linear-gradient(110deg,#f59e0b,#fbbf24);font-size:13px;font-weight:700}
 .posture-button:disabled{opacity:.65;cursor:wait}
@@ -193,7 +212,7 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .posture-actions>span{display:inline-flex;align-items:center;gap:6px;color:#94a3b8;font-size:11px}
 .posture-tip{margin:12px 0 0;font-size:11px}
 .spin{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:620px){.posture-card{padding:15px;margin:15px 0}.posture-preview{min-height:135px;aspect-ratio:4/3}.posture-actions{gap:10px}.posture-feedback{font-size:12px}.posture-cue{padding:8px 7px;font-size:10px}.posture-cue strong{font-size:9px}}
+@media(max-width:620px){.posture-card{padding:15px;margin:15px 0}.posture-preview{min-height:135px;aspect-ratio:4/3}.posture-actions{gap:10px}.posture-feedback{font-size:12px}.posture-cue{padding:8px 7px;font-size:10px}.posture-cue strong{font-size:9px}.world-clock-panel{padding:10px;margin:2px 0 6px}.world-clock-location strong{font-size:11px}.world-clock-search{min-height:46px}.world-clock-results{max-height:32vh}}
 @media(orientation:landscape) and (max-height:500px){
   .expanded .main{padding:0 8px;overflow:hidden}
   .expanded .content,.expanded .home-content,.expanded .focus-layout{height:100%;min-height:0}
@@ -202,7 +221,8 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
   .expanded .fullscreen-btn{min-height:30px;padding:4px 8px}
   .expanded .clock-area{width:min(44vh,42vw,260px);margin:2px 0}
   .expanded .clock-label{display:none}
-  .expanded .time-digits{font-size:clamp(44px,min(10vw,16vh),78px)!important;gap:clamp(5px,1vw,10px)}
+  .expanded .clock-center{width:96vw;max-width:100%}
+  .expanded .time-digits{font-size:clamp(46px,min(18vw,32vh),180px)!important;gap:clamp(5px,1vw,10px)}
   .expanded .clock-sub{font-size:10px;margin-top:4px}
   .expanded .session-pips{margin-top:4px}
   .expanded .custom-inline{gap:6px;margin:1px 0 4px}
