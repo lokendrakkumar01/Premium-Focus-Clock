@@ -1,2 +1,34 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#0F172A"/><meta name="description" content="A thoughtfully designed focus timer for deeper study sessions."/><title>Orbit — Focus, beautifully.</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="description" content="A thoughtfully designed focus timer for deeper study sessions." />
+    <title>Orbit — Focus, beautifully.</title>
+    <style>
+      html,body{margin:0;min-width:320px;min-height:100%;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif}
+      #root:empty{min-height:100dvh;display:grid;place-items:center;color:#94a3b8}
+      #root:empty:before{content:'Opening your focus space…';font-size:14px;letter-spacing:.04em}
+      .boot-error,.app-error{min-height:100dvh;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 50% 35%,#26344a,#0f172a 65%);text-align:center;box-sizing:border-box}
+      .boot-error>div,.app-error>div{width:min(420px,100%);padding:30px 22px;border:1px solid #ffffff20;border-radius:22px;background:#1e293bcc;box-shadow:0 24px 80px #0006}
+      .boot-error span,.app-error span{color:#f59e0b;font-size:11px;letter-spacing:.16em}
+      .boot-error h1,.app-error h1{margin:16px 0 10px;font-size:clamp(24px,7vw,34px)}
+      .boot-error p,.app-error p{color:#cbd5e1;font-size:14px;line-height:1.6}
+      .boot-error button,.app-error button{margin-top:12px;border:0;border-radius:12px;padding:13px 20px;background:#10b981;color:#052e2b;font-weight:700;font-size:15px}
+    </style>
+    <script>
+      window.setTimeout(function(){
+        var root=document.getElementById('root');
+        if(root&&!root.querySelector('.app,.app-error')){
+          root.innerHTML='<main class="boot-error" role="alert"><div><span>ORBIT · FOCUS CLOCK</span><h1>Focus space did not finish loading.</h1><p>Your saved timer data is safe. Check your connection and retry.</p><button type="button">Try again</button></div></main>';
+          root.querySelector('button').addEventListener('click',function(){window.location.reload()});
+        }
+      },10000);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

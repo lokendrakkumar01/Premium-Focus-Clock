@@ -21,7 +21,7 @@ function App(){
  const progress=store.mode==='clock'?localNow.getSeconds()/60:timerMode==='stopwatch'?Math.min(1,remaining/3600):total?Math.max(0,Math.min(1,1-remaining/total)):0;
  const completedToday=store.history.filter(i=>new Date(i.date).toDateString()===new Date().toDateString()); const focusedToday=completedToday.reduce((a,b)=>a+b.seconds,0); const allSeconds=store.history.reduce((a,b)=>a+b.seconds,0);
  const fmtParts=fmt(remaining);
- useEffect(()=>{localStorage.setItem('orbit-study-state',JSON.stringify(store))},[store]);
+ useEffect(()=>{try{localStorage.setItem('orbit-study-state',JSON.stringify(store))}catch(error){console.warn('Focus data could not be saved in this browser',error)}},[store]);
  useEffect(()=>{const t=window.setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[]);
  useEffect(()=>{if(store.status==='running'&&store.mode!=='stopwatch'&&store.deadline&&now>=store.deadline){finish()}},[now,store.status,store.deadline]);
  useEffect(()=>{const fn=(e:KeyboardEvent)=>{if(e.target instanceof HTMLInputElement)return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key.toLowerCase()==='r')reset();if(e.key.toLowerCase()==='f')full();if(e.key==='Escape'&&expanded){if(document.fullscreenElement)document.exitFullscreen();else setExpanded(false)}};window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn)});
