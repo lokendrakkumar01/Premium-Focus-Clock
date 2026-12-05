@@ -97,3 +97,116 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 @media(max-width:620px){.main{padding:0 17px 88px}.home-content{padding-top:22px}.timer-panel{min-height:74vh;padding:16px 12px}.clock-area{width:min(86vw,520px)}.right-column{grid-template-columns:1fr 1fr}.quote-card{grid-column:1/-1}.digit-controls{gap:7px;flex-wrap:wrap}.timer-range{width:min(180px,42vw)}.timer-font-select{max-width:115px;padding:6px 18px 6px 7px}.timer-style-row{min-height:118px}}
 @media(max-width:390px){.main{padding-left:12px;padding-right:12px}.clock-area{width:84vw}.right-column{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:500px){.expanded .clock-area{width:min(86vw,58vh,500px)}.expanded .timer-panel{min-height:98vh}}
+
+/* A real edge-to-edge focus view that still fits the complete timer on phones. */
+.app.expanded{position:fixed;inset:0;z-index:40;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;overflow:hidden}
+.expanded .main{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:1vh 2vw}
+.expanded .content{width:100%;max-width:none;height:100%;margin:0 auto}
+.expanded .home-content{height:100%;min-height:0;padding-top:0;display:flex;flex-direction:column}
+.expanded .focus-layout{flex:1;min-height:0;display:block}
+.expanded .timer-panel{height:100%;min-height:100%;padding:max(12px,env(safe-area-inset-top)) 20px max(14px,env(safe-area-inset-bottom));overflow-y:auto;justify-content:center;gap:0}
+.expanded .panel-top{width:min(100%,1100px);flex-shrink:0}
+.expanded .clock-area{container-type:inline-size;width:min(80vw,58vh,850px);max-width:100%;flex:0 0 auto;margin:clamp(4px,1vh,10px) 0}
+.expanded .clock-center{width:100%;min-width:0}
+.expanded .time-digits{justify-content:center;gap:clamp(4px,2cqi,22px);font-size:clamp(42px,20cqi,220px)!important;letter-spacing:-.055em}
+.expanded .custom-inline{flex-wrap:wrap;justify-content:center;gap:10px;margin:5px 0 12px}
+.expanded .custom-inline label{gap:4px}
+.expanded .custom-inline input{width:clamp(54px,8vw,76px);height:44px;font-size:clamp(15px,2.2vw,20px)}
+.expanded .custom-inline label span{font-size:11px}
+.expanded .set-custom{min-height:44px;padding:0 14px;font-size:13px}
+.expanded .timer-controls{flex-shrink:0;gap:12px;margin-top:clamp(8px,2vh,20px)}
+.expanded .timer-controls .control-secondary{width:48px;height:48px}
+.expanded .timer-controls .start-button{height:48px;min-width:154px;font-size:15px}
+.expanded .quick-actions{flex-shrink:0;gap:clamp(10px,2vw,26px);margin-top:13px}
+.custom-inline{flex-wrap:wrap;justify-content:center;gap:10px;margin:5px 0 12px}
+.custom-inline label{flex-direction:column-reverse;gap:4px;align-items:center}
+.custom-inline input{width:clamp(54px,7vw,76px);height:44px;padding:5px;text-align:center;font-size:clamp(15px,1.6vw,19px)}
+.custom-inline label span{font-size:11px;letter-spacing:.15px}
+.set-custom{min-height:44px;padding:0 14px;font-size:13px}
+.fullscreen-btn{min-width:42px;min-height:40px}
+.fullscreen-btn span{white-space:nowrap}
+@media(max-width:620px){
+  .custom-inline{gap:8px}
+  .custom-inline input{width:58px;height:46px;font-size:17px}
+  .set-custom{min-height:46px;padding:0 12px;font-size:14px}
+  .expanded .main{margin:0;width:100%;padding:max(5px,env(safe-area-inset-top)) 8px max(5px,env(safe-area-inset-bottom))}
+  .expanded .content{height:100%;min-height:0;padding:0}
+  .expanded .home-content{padding:0}
+  .expanded .focus-layout{height:100%;min-height:0}
+  .expanded .timer-panel{height:100%;min-height:100%;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+  .expanded .panel-top{min-height:30px}
+  .expanded .session-caption{font-size:9px}
+  .expanded .fullscreen-btn{min-width:42px;min-height:42px;padding:8px}
+  .expanded .fullscreen-btn span{display:none}
+  .expanded .clock-area{width:min(90vw,65vh);margin:clamp(4px,1vh,10px) 0}
+  .expanded .time-digits{font-size:clamp(42px,20cqi,180px)!important;gap:clamp(3px,1.5cqi,12px);letter-spacing:-.06em}
+  .expanded .clock-label{font-size:clamp(9px,2.4vw,13px);margin-bottom:clamp(5px,1vh,12px)}
+  .expanded .clock-sub{font-size:clamp(10px,2.7vw,14px);margin-top:clamp(5px,1vh,12px)}
+  .expanded .session-pips{margin-top:clamp(8px,1.5vh,16px)}
+  .expanded .custom-inline{gap:7px;margin:2px 0 8px}
+  .expanded .custom-inline input{width:56px;height:40px;font-size:15px}
+  .expanded .custom-inline label span{font-size:10px}
+  .expanded .set-custom{min-height:40px;padding:0 10px;font-size:12px}
+  .expanded .timer-controls{gap:8px;margin-top:6px}
+  .expanded .timer-controls .control-secondary{width:42px;height:42px}
+  .expanded .timer-controls .start-button{height:44px;min-width:132px;font-size:14px}
+  .expanded .quick-actions{margin-top:8px;gap:12px}
+  .expanded .quick-actions button{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .expanded .main{padding:3px 8px}
+  .expanded .content,.expanded .home-content,.expanded .focus-layout{height:100%;min-height:0}
+  .expanded .timer-panel{height:100%;min-height:100%;padding:3px 12px;overflow-y:auto}
+  .expanded .clock-area{width:min(58vh,48vw,370px);margin:2px 0}
+  .expanded .clock-label{margin-bottom:4px}
+  .expanded .clock-sub{margin-top:4px}
+  .expanded .session-pips{margin-top:5px}
+  .expanded .timer-controls{margin-top:3px}
+  .expanded .quick-actions{margin-top:4px}
+}
+
+.posture-card{padding:19px;margin:18px 0;max-width:760px;border-radius:15px}
+.posture-heading{display:flex;align-items:center;gap:11px}
+.posture-icon{height:38px;width:38px;display:grid;place-items:center;border:1px solid #f59e0b36;border-radius:11px;color:#fbbf24;background:#f59e0b12}
+.posture-heading h3{margin:4px 0 0;color:var(--text-primary);font-size:16px}
+.posture-live{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--text-secondary);font:9px 'DM Mono',monospace;letter-spacing:1px}
+.posture-live i{width:7px;height:7px;border-radius:50%;background:#64748b}
+.posture-live.active{color:#6ee7b7}.posture-live.active i{background:#10b981;box-shadow:0 0 10px #10b98188;animation:pulse 1.6s infinite}
+.posture-live.loading{color:#fbbf24}.posture-live.loading i{background:#f59e0b}
+.posture-copy,.posture-tip{color:var(--text-secondary);font-size:12px;line-height:1.55}
+.posture-preview{position:relative;display:grid;place-items:center;min-height:145px;max-height:260px;aspect-ratio:16/7;overflow:hidden;border:1px solid #ffffff16;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,#33415575,transparent 75%),#0b1220}
+.posture-preview video{display:none;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.posture-preview.is-live video{display:block}
+.posture-placeholder{position:absolute;display:flex;flex-direction:column;align-items:center;gap:9px;color:#94a3b8;font-size:12px}
+.posture-placeholder svg{color:#fbbf24}
+.posture-feedback{display:flex;align-items:flex-start;gap:9px;margin-top:13px;color:#e2e8f0;font-size:13px;line-height:1.5}
+.posture-feedback-icon{flex:0 0 auto;color:#34d399}
+.posture-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:14px}
+.posture-button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 16px;border:1px solid #f59e0b62;border-radius:9px;color:#111827;background:linear-gradient(110deg,#f59e0b,#fbbf24);font-size:13px;font-weight:700}
+.posture-button:disabled{opacity:.65;cursor:wait}
+.posture-button.stop{border-color:#ef444450;color:#fecaca;background:#ef444415}
+.posture-actions>span{display:inline-flex;align-items:center;gap:6px;color:#94a3b8;font-size:11px}
+.posture-tip{margin:12px 0 0;font-size:11px}
+.spin{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:620px){.posture-card{padding:15px;margin:15px 0}.posture-preview{min-height:135px;aspect-ratio:4/3}.posture-actions{gap:10px}.posture-feedback{font-size:12px}}
+@media(orientation:landscape) and (max-height:500px){
+  .expanded .main{padding:0 8px;overflow:hidden}
+  .expanded .content,.expanded .home-content,.expanded .focus-layout{height:100%;min-height:0}
+  .expanded .timer-panel{height:100%;min-height:100%;padding:2px 12px;overflow-y:auto;justify-content:flex-start}
+  .expanded .panel-top{min-height:24px}
+  .expanded .fullscreen-btn{min-height:30px;padding:4px 8px}
+  .expanded .clock-area{width:min(44vh,42vw,260px);margin:2px 0}
+  .expanded .clock-label{display:none}
+  .expanded .time-digits{font-size:clamp(44px,min(10vw,16vh),78px)!important;gap:clamp(5px,1vw,10px)}
+  .expanded .clock-sub{font-size:10px;margin-top:4px}
+  .expanded .session-pips{margin-top:4px}
+  .expanded .custom-inline{gap:6px;margin:1px 0 4px}
+  .expanded .custom-inline input{width:48px;height:34px;font-size:14px}
+  .expanded .custom-inline label span{font-size:9px}
+  .expanded .set-custom{min-height:34px;padding:0 8px;font-size:11px}
+  .expanded .timer-controls{gap:7px;margin-top:2px}
+  .expanded .timer-controls .control-secondary{width:36px;height:36px}
+  .expanded .timer-controls .start-button{height:38px;min-width:120px;font-size:12px}
+  .expanded .quick-actions{margin-top:3px;gap:10px}
+  .expanded .quick-actions button{font-size:9px}
+}
