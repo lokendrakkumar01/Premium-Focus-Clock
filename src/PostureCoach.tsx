@@ -3,35 +3,44 @@ import { Camera, CameraOff, Check, CircleHelp, ShieldCheck } from 'lucide-react'
 import type { PoseLandmarker } from '@mediapipe/tasks-vision'
 
 type CoachState = 'idle' | 'loading' | 'active' | 'error'
+type Cue = 'Waiting' | 'In view' | 'Good' | 'Adjust'
+type Cues = { neck: Cue; shoulders: Cue; torso: Cue }
+const waitingCues: Cues = { neck: 'Waiting', shoulders: 'Waiting', torso: 'Waiting' }
 
-/** Side-profile alignment cues are computed on this device. Camera frames are never stored or sent. */
+/** Pose cues are calculated on-device; camera frames are never stored or sent. */
 export default function PostureCoach() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
   const frameRef = useRef(0)
   const aliveRef = useRef(true)
+  const attemptRef = useRef(0)
   const [state, setState] = useState<CoachState>('idle')
-  const [feedback, setFeedback] = useState('Set your phone or webcam at your side to begin.')
+  const [feedback, setFeedback] = useState('Set your phone or webcam at your side or in front to begin.')
   const [error, setError] = useState('')
+  const [cues, setCues] = useState<Cues>(waitingCues)
 
-  const stop = () => {
-    aliveRef.current = false
+  const releaseCamera = () => {
     cancelAnimationFrame(frameRef.current)
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
     landmarkerRef.current?.close()
     landmarkerRef.current = null
     if (videoRef.current) videoRef.current.srcObject = null
+  }
+
+  const stop = () => {
+    aliveRef.current = false
+    attemptRef.current += 1
+    releaseCamera()
     setState('idle')
+    setCues(waitingCues)
     setFeedback('Camera is off. Your posture check stays private.')
   }
 
   useEffect(() => () => {
     aliveRef.current = false
-    cancelAnimationFrame(frameRef.current)
-    streamRef.current?.getTracks().forEach((track) => track.stop())
-    landmarkerRef.current?.close()
+    releaseCamera()
   }, [])
 
   const start = async () => {
@@ -42,14 +51,16 @@ export default function PostureCoach() {
     }
     setError('')
     setState('loading')
-    setFeedback('Starting your private, on-device posture check…')
+    const attempt = ++attemptRef.current
+    setCues(waitingCues)
+    setFeedback('Starting the private, on-device posture check…')
     aliveRef.current = true
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
       })
-      if (!aliveRef.current) {
+      if (!aliveRef.current || attempt !== attemptRef.current) {
         stream.getTracks().forEach((track) => track.stop())
         return
       }
@@ -69,16 +80,18 @@ export default function PostureCoach() {
         minPosePresenceConfidence: 0.5,
         minTrackingConfidence: 0.5,
       })
-      if (!aliveRef.current) {
+      if (!aliveRef.current || attempt !== attemptRef.current) {
         landmarker.close()
         return
       }
       landmarkerRef.current = landmarker
       setState('active')
-      setFeedback('Sit side-on to the camera and keep your ear, shoulder, and hip in frame.')
+      setFeedback('Keep your head, both shoulders, and upper torso visible for live cues.')
 
       let previousVideoTime = -1
       let lastInference = 0
+      let lastCueKey = ''
+      let lastCueUpdate = 0
       const detect = (timestamp: number) => {
         if (!aliveRef.current) return
         const currentVideo = videoRef.current
@@ -87,38 +100,57 @@ export default function PostureCoach() {
           previousVideoTime = currentVideo.currentTime
           lastInference = timestamp
           try {
-            const result = detector.detectForVideo(currentVideo, timestamp)
-            const points = result.landmarks[0]
-            if (!points) {
-              setFeedback('Move into view so your upper body is visible.')
+            const points = detector.detectForVideo(currentVideo, timestamp).landmarks[0]
+            if (!points || !points[7] || !points[8] || !points[11] || !points[12] || !points[23] || !points[24]) {
+              setCues({ neck: 'In view', shoulders: 'In view', torso: 'In view' })
+              setFeedback('Move back into view so your head and upper body can be checked.')
             } else {
-              const candidates = [{ ear: points[7], shoulder: points[11], hip: points[23] }, { ear: points[8], shoulder: points[12], hip: points[24] }]
-              const side = candidates.sort((a, b) => Math.min(b.ear.visibility ?? 1, b.shoulder.visibility ?? 1, b.hip.visibility ?? 1) - Math.min(a.ear.visibility ?? 1, a.shoulder.visibility ?? 1, a.hip.visibility ?? 1))[0]
-              const visible = Math.min(side.ear.visibility ?? 1, side.shoulder.visibility ?? 1, side.hip.visibility ?? 1)
-              const torsoHeight = Math.abs(side.hip.y - side.shoulder.y) * currentVideo.videoHeight
-              if (visible < 0.4 || torsoHeight < currentVideo.videoHeight * 0.12) {
-                setFeedback('Adjust the camera so your ear, shoulder, and hip are all visible.')
-              } else {
-                const headOffset = Math.abs(side.ear.x - side.shoulder.x) * currentVideo.videoWidth
-                const forwardLean = headOffset / torsoHeight
-                setFeedback(forwardLean < 0.28
-                  ? 'Alignment looks steady. Keep your shoulders relaxed.'
-                  : 'Try bringing your ear back over your shoulder and sit tall.')
+              const left = { ear: points[7], shoulder: points[11], hip: points[23] }
+              const right = { ear: points[8], shoulder: points[12], hip: points[24] }
+              const visibility = (p: typeof left) => Math.min(p.ear.visibility ?? 1, p.shoulder.visibility ?? 1, p.hip.visibility ?? 1)
+              const side = visibility(left) >= visibility(right) ? left : right
+              const w = currentVideo.videoWidth
+              const h = currentVideo.videoHeight
+              const shoulderWidth = Math.abs(left.shoulder.x - right.shoulder.x) * w
+              const torsoHeight = Math.abs(((left.hip.y + right.hip.y) - (left.shoulder.y + right.shoulder.y)) / 2) * h
+              const frontView = shoulderWidth / Math.max(torsoHeight, 1) > 0.72
+              const shouldersVisible = Math.min(left.shoulder.visibility ?? 1, right.shoulder.visibility ?? 1) >= 0.35
+              const hipsVisible = Math.min(left.hip.visibility ?? 1, right.hip.visibility ?? 1) >= 0.3
+              const earVisible = (side.ear.visibility ?? 1) >= 0.35
+              const neckOffset = frontView
+                ? Math.abs(((left.ear.x + right.ear.x) - (left.shoulder.x + right.shoulder.x)) / 2) * w / Math.max(torsoHeight, 1)
+                : Math.abs(side.ear.x - side.shoulder.x) * w / Math.max(torsoHeight, 1)
+              const shoulderTilt = Math.abs(left.shoulder.y - right.shoulder.y) * h / Math.max(shoulderWidth, 1)
+              const shoulderMidX = (left.shoulder.x + right.shoulder.x) / 2
+              const hipMidX = (left.hip.x + right.hip.x) / 2
+              const torsoLean = Math.abs(shoulderMidX - hipMidX) * w / Math.max(torsoHeight, 1)
+              const nextCues: Cues = {
+                neck: earVisible && torsoHeight >= h * 0.12 ? neckOffset < 0.3 ? 'Good' : 'Adjust' : 'In view',
+                shoulders: shouldersVisible && shoulderWidth >= w * 0.035 ? shoulderTilt < 0.13 ? 'Good' : 'Adjust' : 'In view',
+                torso: shouldersVisible && hipsVisible && torsoHeight >= h * 0.12 ? torsoLean < 0.28 ? 'Good' : 'Adjust' : 'In view',
+              }
+              const key = `${nextCues.neck}-${nextCues.shoulders}-${nextCues.torso}`
+              if (key !== lastCueKey || timestamp - lastCueUpdate > 1100) {
+                lastCueKey = key
+                lastCueUpdate = timestamp
+                setCues(nextCues)
+                if (Object.values(nextCues).includes('In view')) setFeedback('Move back or adjust the camera so your head, shoulders, and upper torso are visible.')
+                else if (nextCues.neck === 'Adjust') setFeedback('Bring your head back over your shoulders and sit tall.')
+                else if (nextCues.shoulders === 'Adjust') setFeedback('Level your shoulders and let them relax.')
+                else if (nextCues.torso === 'Adjust') setFeedback('Center your upper body over your hips.')
+                else setFeedback('Your head, shoulders, and torso look well aligned. Keep shoulders relaxed.')
               }
             }
           } catch {
-            setFeedback('Could not read that frame. Adjust your camera position and try again.')
+            setFeedback('Could not read that frame. Adjust the camera position and try again.')
           }
         }
         frameRef.current = requestAnimationFrame(detect)
       }
       frameRef.current = requestAnimationFrame(detect)
     } catch (cause) {
-      streamRef.current?.getTracks().forEach((track) => track.stop())
-      streamRef.current = null
-      landmarkerRef.current?.close()
-      landmarkerRef.current = null
-      if (!aliveRef.current) return
+      if (!aliveRef.current || attempt !== attemptRef.current) return
+      releaseCamera()
       const name = cause instanceof Error ? cause.name : ''
       const message = name === 'NotAllowedError' ? 'Camera permission is blocked. Allow camera access for this site, then try again.'
         : name === 'NotFoundError' ? 'No camera was found on this device.'
@@ -135,10 +167,13 @@ export default function PostureCoach() {
       <div><span className="micro-label">PRIVATE, ON-DEVICE CHECK</span><h3 id="posture-title">Sitting posture</h3></div>
       <span className={`posture-live ${state}`}><i/>{state === 'active' ? 'LIVE' : state === 'loading' ? 'STARTING' : 'OFF'}</span>
     </div>
-    <p className="posture-copy">A gentle alignment cue using your ear, shoulder, and hip. This is a sitting reminder, not a medical assessment.</p>
+    <p className="posture-copy">Live cues check head/neck alignment, shoulder level, and upper-body position. This is a sitting reminder, not a medical assessment.</p>
     <div className={`posture-preview ${state === 'active' ? 'is-live' : ''}`}>
       <video ref={videoRef} autoPlay playsInline muted aria-label="Private posture camera preview"/>
       {state !== 'active' && <div className="posture-placeholder"><CameraOff size={22}/><span>{state === 'loading' ? 'Preparing camera…' : 'Camera preview appears here'}</span></div>}
+    </div>
+    <div className="posture-cues" aria-label="Live posture cues">
+      {([['Neck', cues.neck], ['Shoulders', cues.shoulders], ['Torso', cues.torso]] as const).map(([label, value]) => <div className={`posture-cue ${value === 'Good' ? 'good' : value === 'Adjust' ? 'adjust' : ''}`} key={label}><span>{label}</span><strong>{value}</strong></div>)}
     </div>
     <div className="posture-feedback" aria-live="polite"><span className="posture-feedback-icon">{state === 'error' ? <CircleHelp size={15}/> : <Check size={15}/>}</span><span>{error || feedback}</span></div>
     <div className="posture-actions">
@@ -147,6 +182,6 @@ export default function PostureCoach() {
           : <button className="posture-button" onClick={start}><Camera size={16}/>Start posture check</button>}
       <span><ShieldCheck size={14}/> Camera stays on this device</span>
     </div>
-    <p className="posture-tip">For a clearer cue, place your camera at eye level and sit side-on with your upper body in frame.</p>
+    <p className="posture-tip">For best cues, sit still with your head and upper body in view. A side view helps neck alignment; a front view helps shoulder balance.</p>
   </section>
 }
