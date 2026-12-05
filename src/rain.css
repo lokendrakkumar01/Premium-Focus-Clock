@@ -1,0 +1,10 @@
+.rain-layer{position:fixed;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.78;mix-blend-mode:screen}
+.rain-chip{height:30px;display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid #79b3dc22;border-radius:8px;background:linear-gradient(130deg,#4d82a216,#61c5d00a);color:#93bfda;font-size:9px;transition:all .25s}
+.rain-chip svg{color:#7fb8dc}
+.rain-chip i{width:5px;height:5px;border-radius:50%;background:#568baa;box-shadow:0 0 7px #5da4bd55}
+.rain-chip:hover,.rain-chip-on{color:#c1e6f7;border-color:#81ccdf55;background:#5eafbd20;box-shadow:0 0 18px #74c5db13}
+.rain-chip-on i{background:#75dbcf;box-shadow:0 0 9px #75dbcfaa;animation:pulse 1.8s infinite}
+.on-break .rain-layer{filter:hue-rotate(-18deg);opacity:.55}
+@media(max-width:620px){.rain-chip{width:31px;height:31px;padding:0;justify-content:center}.rain-chip span{display:none}.rain-chip i{position:absolute;margin:0 0 17px 17px;width:4px;height:4px}.top-actions{gap:7px}}
+@media(max-width:850px){.top-actions .date-chip{display:none}.top-actions .icon-button[title="Help & shortcuts"]{display:none}}
+@media(prefers-reduced-motion:reduce){.rain-layer{opacity:.3}}

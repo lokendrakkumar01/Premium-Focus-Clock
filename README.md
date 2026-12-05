@@ -19,6 +19,8 @@ The static site is written to `dist/`. Render Static Site uses `npm install && n
 
 Timer state, settings, and session history are saved in the browser's local storage. The timer calculates time from timestamps so it remains accurate when a tab is backgrounded or restored.
 
+The focus screen includes a lightweight animated rain-on-glass effect. Optional rainfall ambience is synthesized locally with the Web Audio API; it does not load or stream an external sound file.
+
 ## Keyboard shortcuts
 
 - `Space`: start, pause, or resume
