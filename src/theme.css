@@ -78,8 +78,10 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .on-break .clock-label-dot{background:var(--btn-start);box-shadow:0 0 10px #10b98188}
 .on-break .rain-layer{filter:hue-rotate(-18deg);opacity:.55}
 .expanded .sidebar,.expanded .topbar,.expanded .right-column,.expanded .bottom-row,.expanded .greeting,.expanded .footer,.expanded .mobile-nav{display:none!important}
-.expanded .clock-area{width:min(90vw,72vh,1000px)}
-.expanded .time-digits{font-size:clamp(55px,min(15.5vw,14vh),180px)}
+.expanded .main{padding:1vh 4vw}
+.expanded .timer-panel{min-height:98vh;padding:10px 20px}
+.expanded .clock-area{width:min(92vw,80vh,1800px)}
+.expanded .time-digits{font-size:clamp(55px,min(17vw,32vh),1200px)}
 .timer-style-row{min-height:104px;align-items:flex-start;padding:14px 0}
 .timer-style-fields{flex:1;min-width:0}
 .digit-controls{display:flex;align-items:center;gap:13px;margin-top:10px}
@@ -92,3 +94,4 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 @media(max-width:850px){.sidebar{display:none}.main{margin-left:0;width:100%;padding:0 24px 88px}.mobile-nav{display:flex;position:fixed;z-index:8;left:0;right:0;bottom:0;align-items:center;justify-content:space-around;height:66px;padding-bottom:env(safe-area-inset-bottom);background:#0f172af2;border-top:1px solid #ffffff16;backdrop-filter:blur(18px)}.mobile-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:#94a3b8;font-size:9px;padding:6px 10px}.mobile-nav button.active{color:#fbbf24}.focus-layout{grid-template-columns:minmax(0,1fr)}.timer-panel{min-height:70vh;justify-content:center;padding:20px}.clock-area{width:min(82vw,560px);margin:10px 0}.right-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.quote-card{grid-column:1/-1}.bottom-row{grid-template-columns:1fr}.footer{padding-bottom:8px}}
 @media(max-width:620px){.main{padding:0 17px 88px}.home-content{padding-top:22px}.timer-panel{min-height:74vh;padding:16px 12px}.clock-area{width:min(86vw,520px)}.right-column{grid-template-columns:1fr 1fr}.quote-card{grid-column:1/-1}.digit-controls{gap:7px;flex-wrap:wrap}.timer-range{width:min(180px,42vw)}.timer-font-select{max-width:115px;padding:6px 18px 6px 7px}.timer-style-row{min-height:118px}}
 @media(max-width:390px){.main{padding-left:12px;padding-right:12px}.clock-area{width:84vw}.right-column{grid-template-columns:1fr}}
+@media(orientation:landscape) and (max-height:500px){.expanded .clock-area{width:min(86vw,58vh,500px)}.expanded .timer-panel{min-height:98vh}}
