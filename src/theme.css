@@ -78,10 +78,12 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .on-break .clock-label-dot{background:var(--btn-start);box-shadow:0 0 10px #10b98188}
 .on-break .rain-layer{filter:hue-rotate(-18deg);opacity:.55}
 .expanded .sidebar,.expanded .topbar,.expanded .right-column,.expanded .bottom-row,.expanded .greeting,.expanded .footer,.expanded .mobile-nav{display:none!important}
-.expanded .main{padding:1vh 4vw}
+.expanded .main{padding:1vh 1vw}
+.expanded .content{max-width:none;width:100%;margin:0 auto}
+.expanded .home-content{padding-top:0}
 .expanded .timer-panel{min-height:98vh;padding:10px 20px}
 .expanded .clock-area{width:min(92vw,80vh,1800px)}
-.expanded .time-digits{font-size:clamp(55px,min(17vw,32vh),1200px)}
+.expanded .time-digits{font-size:clamp(55px,14vw,500px)}
 .timer-style-row{min-height:104px;align-items:flex-start;padding:14px 0}
 .timer-style-fields{flex:1;min-width:0}
 .digit-controls{display:flex;align-items:center;gap:13px;margin-top:10px}
