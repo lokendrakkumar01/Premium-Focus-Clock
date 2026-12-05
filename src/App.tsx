@@ -6,7 +6,7 @@ type RecordItem={id:number; date:string; label:string; seconds:number; mode:stri
 type Persist={mode:Mode; status:Status; remaining:number; startedAt:number|null; deadline:number|null; pausedAt:number|null; phase:'focus'|'break'; custom:number; goal:number; muted:boolean; ambient:boolean; history:RecordItem[]};
 const DEFAULT:Persist={mode:'pomodoro',status:'ready',remaining:1500,startedAt:null,deadline:null,pausedAt:null,phase:'focus',custom:1500,goal:4,muted:false,ambient:false,history:[]};
 const durations:Record<Mode,{focus:number; rest:number; title:string; desc:string}>={pomodoro:{focus:1500,rest:300,title:'Pomodoro',desc:'A little focus goes a long way.'},deep:{focus:3000,rest:600,title:'Deep focus',desc:'For the work that matters.'},custom:{focus:1500,rest:300,title:'Custom timer',desc:'Set your own pace.'},stopwatch:{focus:0,rest:0,title:'Stopwatch',desc:'Time is yours.'}};
-const load=():Persist=>{try{return {...DEFAULT,...JSON.parse(localStorage.getItem('orbit-study-state')||'{}')}}catch{return DEFAULT}};
+const load=():Persist=>{try{return {...DEFAULT,...JSON.parse(localStorage.getItem('orbit-study-state')||'{}'),ambient:false}}catch{return DEFAULT}};
 const fmt=(n:number)=>{const x=Math.max(0,Math.floor(n));return [Math.floor(x/3600),Math.floor(x%3600/60),x%60].map(v=>String(v).padStart(2,'0'))};
 const pretty=(s:number)=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m`:s?`${s}s`:'0m'};
 function App(){
