@@ -23,6 +23,8 @@ The focus screen includes a lightweight animated rain-on-glass effect. Optional 
 
 Timer digit size and typeface can be adjusted in **Settings → Timer numbers** and are saved locally with the rest of the preferences.
 
+Focus mode scales the clock to the current viewport on both desktop and mobile, then restores the chosen timer size when focus mode closes. Press `F` to toggle it and `Esc` to exit.
+
 ## Keyboard shortcuts
 
 - `Space`: start, pause, or resume

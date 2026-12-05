@@ -69,6 +69,9 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .on-break .ring-glow{stroke:#6ee7b7}
 .on-break .clock-label-dot{background:var(--btn-start);box-shadow:0 0 10px #10b98188}
 .on-break .rain-layer{filter:hue-rotate(-18deg);opacity:.55}
+.expanded .sidebar,.expanded .topbar,.expanded .right-column,.expanded .bottom-row,.expanded .greeting,.expanded .footer,.expanded .mobile-nav{display:none!important}
+.expanded .clock-area{width:min(90vw,72vh,1000px)}
+.expanded .time-digits{font-size:clamp(55px,min(15.5vw,14vh),180px)}
 .timer-style-row{min-height:104px;align-items:flex-start;padding:14px 0}
 .timer-style-fields{flex:1;min-width:0}
 .digit-controls{display:flex;align-items:center;gap:13px;margin-top:10px}
