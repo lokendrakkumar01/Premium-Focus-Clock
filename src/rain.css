@@ -8,3 +8,4 @@
 @media(max-width:620px){.rain-chip{width:31px;height:31px;padding:0;justify-content:center}.rain-chip span{display:none}.rain-chip i{position:absolute;margin:0 0 17px 17px;width:4px;height:4px}.top-actions{gap:7px}}
 @media(max-width:850px){.top-actions .date-chip{display:none}.top-actions .icon-button[title="Help & shortcuts"]{display:none}}
 @media(prefers-reduced-motion:reduce){.rain-layer{opacity:.3}}
+@media(max-width:700px){.rain-layer{opacity:.48}.ambient-orb{filter:blur(48px);animation:none}.grain{display:none}}
