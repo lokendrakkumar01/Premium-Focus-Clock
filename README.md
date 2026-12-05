@@ -21,6 +21,8 @@ Timer state, settings, and session history are saved in the browser's local stor
 
 The focus screen includes a lightweight animated rain-on-glass effect. Optional rainfall ambience is synthesized locally with the Web Audio API; it does not load or stream an external sound file.
 
+Timer digit size and typeface can be adjusted in **Settings → Timer numbers** and are saved locally with the rest of the preferences.
+
 ## Keyboard shortcuts
 
 - `Space`: start, pause, or resume
