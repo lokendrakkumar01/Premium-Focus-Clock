@@ -7,7 +7,36 @@ type RecordItem={id:number; date:string; label:string; seconds:number; mode:stri
 type Persist={mode:Mode; returnMode:Mode; status:Status; remaining:number; startedAt:number|null; deadline:number|null; pausedAt:number|null; phase:'focus'|'break'; custom:number; goal:number; muted:boolean; ambient:boolean; timerSize:number; timerFont:string; history:RecordItem[]};
 const DEFAULT:Persist={mode:'pomodoro',returnMode:'pomodoro',status:'ready',remaining:1500,startedAt:null,deadline:null,pausedAt:null,phase:'focus',custom:1500,goal:4,muted:false,ambient:false,timerSize:96,timerFont:'DM Mono',history:[]};
 const durations:Record<Mode,{focus:number; rest:number; title:string; desc:string}>={pomodoro:{focus:1500,rest:300,title:'Pomodoro',desc:'A little focus goes a long way.'},deep:{focus:3000,rest:600,title:'Deep focus',desc:'For the work that matters.'},custom:{focus:1500,rest:300,title:'Custom timer',desc:'Set your own pace.'},stopwatch:{focus:0,rest:0,title:'Stopwatch',desc:'Time is yours.'},clock:{focus:0,rest:0,title:'Live clock',desc:'Your local time, right now.'}};
-const load=():Persist=>{try{const saved=JSON.parse(localStorage.getItem('orbit-study-state')||'{}') as Partial<Persist>;const modes:Mode[]=['pomodoro','deep','custom','stopwatch','clock'];const statuses:Status[]=['ready','running','paused','completed'];const mode=modes.includes(saved.mode as Mode)?saved.mode as Mode:DEFAULT.mode;const returnMode=modes.includes(saved.returnMode as Mode)&&saved.returnMode!=='clock'?saved.returnMode as Mode:mode==='clock'?DEFAULT.returnMode:mode;const history=Array.isArray(saved.history)?saved.history.filter((item):item is RecordItem=>Boolean(item&&typeof item==='object'&&Number.isFinite(item.seconds)&&item.seconds>=0&&typeof item.date==='string'&&typeof item.label==='string')).slice(0,100):[];const custom=Number.isFinite(saved.custom)?Math.max(1,Math.min(359999,Math.floor(saved.custom!))):DEFAULT.custom;return {...DEFAULT,...saved,mode,returnMode,status:statuses.includes(saved.status as Status)?saved.status as Status:DEFAULT.status,remaining:Number.isFinite(saved.remaining)?Math.max(0,Math.floor(saved.remaining!)):DEFAULT.remaining,custom,goal:Number.isFinite(saved.goal)?Math.max(1,Math.min(16,Math.floor(saved.goal!))):DEFAULT.goal,timerSize:Number.isFinite(saved.timerSize)?Math.max(60,Math.min(120,Math.floor(saved.timerSize!))):DEFAULT.timerSize,timerFont:['DM Mono','Manrope','DM Sans'].includes(saved.timerFont||'')?saved.timerFont!:DEFAULT.timerFont,history,ambient:false}}catch{return DEFAULT}};
+const load=():Persist=>{
+ try{
+  const raw=JSON.parse(localStorage.getItem('orbit-study-state')||'{}');
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return DEFAULT;
+  const saved=raw as Partial<Persist>;
+  const modes:Mode[]=['pomodoro','deep','custom','stopwatch','clock'];
+  const statuses:Status[]=['ready','running','paused','completed'];
+  const mode=modes.includes(saved.mode as Mode)?saved.mode as Mode:DEFAULT.mode;
+  const returnMode=modes.includes(saved.returnMode as Mode)&&saved.returnMode!=='clock'?saved.returnMode as Mode:mode==='clock'?DEFAULT.returnMode:mode;
+  const custom=Number.isFinite(saved.custom)?Math.max(1,Math.min(359999,Math.floor(saved.custom!))):DEFAULT.custom;
+  const history=Array.isArray(saved.history)?saved.history.filter((value):value is RecordItem=>{
+   if(!value||typeof value!=='object')return false;
+   const item=value as Partial<RecordItem>;
+   return Number.isSafeInteger(item.id)&&typeof item.date==='string'&&!Number.isNaN(Date.parse(item.date))&&typeof item.label==='string'&&Number.isFinite(item.seconds)&&item.seconds!>=0&&modes.includes(item.mode as Mode);
+  }).slice(0,100):[];
+  const timestamp=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)&&value>0?value:null;
+  return {
+   mode,returnMode,
+   status:statuses.includes(saved.status as Status)?saved.status as Status:DEFAULT.status,
+   remaining:Number.isFinite(saved.remaining)?Math.max(0,Math.floor(saved.remaining!)):DEFAULT.remaining,
+   startedAt:timestamp(saved.startedAt),deadline:timestamp(saved.deadline),pausedAt:timestamp(saved.pausedAt),
+   phase:saved.phase==='break'?'break':'focus',custom,
+   goal:Number.isFinite(saved.goal)?Math.max(1,Math.min(16,Math.floor(saved.goal!))):DEFAULT.goal,
+   muted:saved.muted===true,ambient:false,
+   timerSize:Number.isFinite(saved.timerSize)?Math.max(60,Math.min(120,Math.floor(saved.timerSize!))):DEFAULT.timerSize,
+   timerFont:['DM Mono','Manrope','DM Sans'].includes(saved.timerFont||'')?saved.timerFont!:DEFAULT.timerFont,
+   history,
+  };
+ }catch{return DEFAULT}
+};
 const fmt=(n:number)=>{const x=Math.max(0,Math.floor(n));return [Math.floor(x/3600),Math.floor(x%3600/60),x%60].map(v=>String(v).padStart(2,'0'))};
 const pretty=(s:number)=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m`:s?`${s}s`:'0m'};
 function App(){
