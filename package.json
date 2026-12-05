@@ -1,0 +1,9 @@
+{
+  "name": "premium-focus-clock",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "@vitejs/plugin-react": "4.7.0", "vite": "6.4.6", "typescript": "5.9.3", "react": "19.2.3", "react-dom": "19.2.3", "lucide-react": "0.542.0", "tailwindcss": "4.3.5", "@tailwindcss/vite": "4.3.5" },
+  "devDependencies": { "@types/react": "19.2.14", "@types/react-dom": "19.2.3" }
+}
