@@ -23,6 +23,8 @@ The focus screen includes a lightweight animated rain-on-glass effect. Optional 
 
 Timer digit size and typeface can be adjusted in **Settings → Timer numbers** and are saved locally with the rest of the preferences.
 
+Select **Live clock** from the timer choices to display your device's local time in 24-hour format. If a focus session is running, it continues in the background; use **Return to focus timer** to switch back.
+
 Focus mode scales the clock to the current viewport on both desktop and mobile, then restores the chosen timer size when focus mode closes. Press `F` to toggle it and `Esc` to exit.
 
 ## Keyboard shortcuts

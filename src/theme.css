@@ -60,6 +60,14 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .session-state.completed{color:#6ee7b7}
 .session-state.completed i{background:#10b981}
 .toast{border-color:#f59e0b44;background:#1e293bf5}
+.live-clock-panel{background:radial-gradient(ellipse at 50% 48%,rgba(16,185,129,.11),transparent 54%),linear-gradient(145deg,rgba(30,41,59,.96),rgba(15,23,42,.98))}
+.live-clock-panel .ring-progress{stroke:var(--btn-start);filter:drop-shadow(0 0 7px #10b98188)}
+.live-clock-panel .ring-glow{stroke:#6ee7b7}
+.live-clock-panel .clock-label-dot{background:#10b981;box-shadow:0 0 10px #10b98188}
+.live-clock-return{align-items:center;justify-content:center;position:relative;z-index:1;margin:10px 0}
+.mode-dot.clock,.recent-dot.clock{background:#10b981;box-shadow:0 0 10px #10b98166}
+.mode-card-icon.clock{color:#6ee7b7;background:#10b98118}
+.mode-cards{grid-template-columns:repeat(auto-fit,minmax(95px,1fr))}
 .rain-chip{border-color:#94a3b822;background:#94a3b80d;color:#cbd5e1}
 .rain-chip svg{color:#93c5fd}
 .rain-chip-on{color:#dbeafe;background:#3b82f31c;border-color:#93c5fd66}
