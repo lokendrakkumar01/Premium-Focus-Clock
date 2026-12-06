@@ -4,17 +4,18 @@ import type { PoseLandmarker } from '@mediapipe/tasks-vision'
 
 type CoachState = 'idle' | 'loading' | 'active' | 'error'
 type Cue = 'Waiting' | 'In view' | 'Good' | 'Adjust'
-type Cues = { neck: Cue; shoulders: Cue; torso: Cue }
-const waitingCues: Cues = { neck: 'Waiting', shoulders: 'Waiting', torso: 'Waiting' }
+type Cues = { neck: Cue; shoulders: Cue; torso: Cue; movement: Cue }
+const waitingCues: Cues = { neck: 'Waiting', shoulders: 'Waiting', torso: 'Waiting', movement: 'Waiting' }
 
 /** Pose cues are calculated on-device; camera frames are never stored or sent. */
-export default function PostureCoach({ compact = false }: { compact?: boolean }) {
+export default function PostureCoach({ compact = false, onSummary }: { compact?: boolean; onSummary?: (summary: string) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
   const frameRef = useRef(0)
   const aliveRef = useRef(true)
   const attemptRef = useRef(0)
+  const headAnchorRef = useRef<number | null>(null)
   const [state, setState] = useState<CoachState>('idle')
   const [feedback, setFeedback] = useState('Set your phone or webcam at your side or in front to begin.')
   const [error, setError] = useState('')
@@ -36,6 +37,7 @@ export default function PostureCoach({ compact = false }: { compact?: boolean })
     setState('idle')
     setCues(waitingCues)
     setFeedback('Camera is off. Your posture check stays private.')
+    onSummary?.('Posture coach off')
   }
 
   useEffect(() => () => {
@@ -53,6 +55,7 @@ export default function PostureCoach({ compact = false }: { compact?: boolean })
     setState('loading')
     const attempt = ++attemptRef.current
     setCues(waitingCues)
+    headAnchorRef.current = null
     setFeedback('Starting the private, on-device posture check…')
     aliveRef.current = true
     try {
@@ -102,8 +105,9 @@ export default function PostureCoach({ compact = false }: { compact?: boolean })
           try {
             const points = detector.detectForVideo(currentVideo, timestamp).landmarks[0]
             if (!points || !points[7] || !points[8] || !points[11] || !points[12] || !points[23] || !points[24]) {
-              setCues({ neck: 'In view', shoulders: 'In view', torso: 'In view' })
+              setCues({ neck: 'In view', shoulders: 'In view', torso: 'In view', movement: 'In view' })
               setFeedback('Move back into view so your head and upper body can be checked.')
+              onSummary?.('Move into camera view for posture cues')
             } else {
               const left = { ear: points[7], shoulder: points[11], hip: points[23] }
               const right = { ear: points[8], shoulder: points[12], hip: points[24] }
@@ -124,16 +128,21 @@ export default function PostureCoach({ compact = false }: { compact?: boolean })
               const shoulderMidX = (left.shoulder.x + right.shoulder.x) / 2
               const hipMidX = (left.hip.x + right.hip.x) / 2
               const torsoLean = Math.abs(shoulderMidX - hipMidX) * w / Math.max(torsoHeight, 1)
+              const headCenter = (side.ear.x + side.shoulder.x) / 2
+              const headDrift = headAnchorRef.current === null ? 0 : Math.abs(headCenter - headAnchorRef.current) * w / Math.max(torsoHeight, 1)
+              headAnchorRef.current = headAnchorRef.current === null ? headCenter : headAnchorRef.current * .88 + headCenter * .12
               const nextCues: Cues = {
                 neck: earVisible && torsoHeight >= h * 0.12 ? neckOffset < 0.3 ? 'Good' : 'Adjust' : 'In view',
                 shoulders: shouldersVisible && shoulderWidth >= w * 0.035 ? shoulderTilt < 0.13 ? 'Good' : 'Adjust' : 'In view',
                 torso: shouldersVisible && hipsVisible && torsoHeight >= h * 0.12 ? torsoLean < 0.28 ? 'Good' : 'Adjust' : 'In view',
+                movement: headDrift < .12 ? 'Good' : 'Adjust',
               }
-              const key = `${nextCues.neck}-${nextCues.shoulders}-${nextCues.torso}`
+              const key = `${nextCues.neck}-${nextCues.shoulders}-${nextCues.torso}-${nextCues.movement}`
               if (key !== lastCueKey || timestamp - lastCueUpdate > 1100) {
                 lastCueKey = key
                 lastCueUpdate = timestamp
                 setCues(nextCues)
+                onSummary?.(`Neck ${nextCues.neck.toLowerCase()} · shoulders ${nextCues.shoulders.toLowerCase()} · torso ${nextCues.torso.toLowerCase()} · movement ${nextCues.movement === 'Good' ? 'steady' : 'high'}`)
                 if (Object.values(nextCues).includes('In view')) setFeedback('Move back or adjust the camera so your head, shoulders, and upper torso are visible.')
                 else if (nextCues.neck === 'Adjust') setFeedback('Bring your head back over your shoulders and sit tall.')
                 else if (nextCues.shoulders === 'Adjust') setFeedback('Level your shoulders and let them relax.')
@@ -173,7 +182,7 @@ export default function PostureCoach({ compact = false }: { compact?: boolean })
       {state !== 'active' && <div className="posture-placeholder"><CameraOff size={22}/><span>{state === 'loading' ? 'Preparing camera…' : 'Camera preview appears here'}</span></div>}
     </div>
     <div className="posture-cues" aria-label="Live posture cues">
-      {([['Neck', cues.neck], ['Shoulders', cues.shoulders], ['Torso', cues.torso]] as const).map(([label, value]) => <div className={`posture-cue ${value === 'Good' ? 'good' : value === 'Adjust' ? 'adjust' : ''}`} key={label}><span>{label}</span><strong>{value}</strong></div>)}
+      {([['Neck', cues.neck], ['Shoulders', cues.shoulders], ['Torso', cues.torso], ['Movement', cues.movement]] as const).map(([label, value]) => <div className={`posture-cue ${value === 'Good' ? 'good' : value === 'Adjust' ? 'adjust' : ''}`} key={label}><span>{label}</span><strong>{value}</strong></div>)}
     </div>
     <div className="posture-feedback" aria-live="polite"><span className="posture-feedback-icon">{state === 'error' ? <CircleHelp size={15}/> : <Check size={15}/>}</span><span>{error || feedback}</span></div>
     <div className="posture-actions">

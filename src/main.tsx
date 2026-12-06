@@ -28,7 +28,7 @@ function repairSavedState() {
     localStorage.setItem(key, JSON.stringify({
       mode, returnMode: mode === 'clock' ? 'pomodoro' : mode, status: 'ready', remaining: focusDuration,
       startedAt: null, deadline: null, pausedAt: null, phase: 'focus', custom, goal,
-      muted: saved.muted === true, ambient: false, timerSize, timerFont, history,
+      muted: saved.muted === true, ambient: false, keepAwake: saved.keepAwake === true, timerSize, timerFont, history,
     }))
   } catch {
     try { localStorage.removeItem(key) } catch { /* Storage may be disabled in this browser. */ }

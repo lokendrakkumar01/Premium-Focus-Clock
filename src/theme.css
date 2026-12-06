@@ -125,6 +125,16 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .set-custom{min-height:44px;padding:0 14px;font-size:13px}
 .fullscreen-btn{min-width:42px;min-height:40px}
 .fullscreen-btn span{white-space:nowrap}
+.panel-actions{display:flex;align-items:center;gap:7px;position:relative;z-index:2}
+.float-timer-button{color:#a7f3d0;border-color:#10b98138;background:#10b9810d}
+.floating-timer-canvas{position:fixed;left:-10000px;top:0;width:900px;height:250px;pointer-events:none}
+.floating-timer-video{position:fixed;left:-2px;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+.setting-control-group{display:flex;align-items:center;gap:12px}
+.setting-control-group .setting-action{white-space:nowrap}
+.posture-cues{grid-template-columns:repeat(4,minmax(0,1fr))}
+.posture-compact .posture-cues{grid-template-columns:repeat(2,minmax(0,1fr))}
+.orbit-float-posture{color:#94a3b8;font:500 10px/1.45 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:620px){.panel-actions{gap:5px}.panel-actions .fullscreen-btn,.panel-actions .float-timer-button{padding:6px}.panel-actions .fullscreen-btn span,.panel-actions .float-timer-button span{display:none}.setting-control-group{gap:7px}.posture-cues{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){
   .custom-inline{gap:8px}
   .custom-inline input{width:58px;height:46px;font-size:17px}
@@ -304,3 +314,5 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
   .expanded .quick-actions{margin-top:3px;gap:10px}
   .expanded .quick-actions button{font-size:9px}
 }
+
+.posture-hidden{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}.posture-settings-slot{width:100%}
