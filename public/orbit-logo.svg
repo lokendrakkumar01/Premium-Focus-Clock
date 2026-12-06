@@ -14,5 +14,5 @@
   <circle cx="74" cy="35" r="5" fill="#F8FAFC"/>
   <path d="m83 19 2.4 6.6L92 28l-6.6 2.4L83 37l-2.4-6.6L74 28l6.6-2.4L83 19Z" fill="#FBBF24"/>
   <text x="121" y="54" fill="#F8FAFC" font-family="Arial,sans-serif" font-size="37" font-weight="700" letter-spacing="1.1">ORBIT</text>
-  <text x="124" y="79" fill="#94A3B8" font-family="Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="4.2">FOCUS CLOCK</text>
+  <text x="124" y="79" fill="#94A3B8" font-family="Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="3.3">PREMIUM FOCUS CLOCK</text>
 </svg>
