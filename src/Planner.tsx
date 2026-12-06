@@ -21,7 +21,6 @@ function loadPlanner(): PlannerData {
     return { tasks, profile, certificate }
   } catch { return { tasks: [], profile: defaultProfile, certificate: null } }
 }
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!)
 const makeCertificate = (tasks: Task[], profile: Profile): Certificate | null => tasks.length > 0 && tasks.every(task => task.done) && profile.name.trim() && profile.institution.trim()
   ? { id: crypto.randomUUID?.() || `${Date.now()}`, issuedAt: new Date().toISOString(), taskCount: tasks.length, titles: tasks.map(task => task.title), profile: { ...profile } }
   : null
@@ -82,14 +81,85 @@ export default function Planner() {
     if (!certificate) return
     const profile = certificate.profile
     const toDataUrl = async (path: string) => {
-      const blob = await fetch(path).then(response => { if (!response.ok) throw new Error('Certificate asset unavailable'); return response.blob() })
-      return await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(reader.error); reader.readAsDataURL(blob) })
+      const response = await fetch(path)
+      if (!response.ok) throw new Error('Certificate image asset unavailable')
+      const blob = await response.blob()
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.onerror = () => reject(reader.error)
+        reader.readAsDataURL(blob)
+      })
     }
-    const [logo, signature] = await Promise.all([toDataUrl('/orbit-logo-light.svg'), toDataUrl('/creator-signature.png')])
-    const certificateId = `ORBIT-${new Date(certificate.issuedAt).getFullYear()}-${certificate.id.slice(0, 8).toUpperCase()}`
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Orbit certificate for ${escapeHtml(profile.name)}</title><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#152039;background:#0f172a}.outer{min-height:100vh;padding:18px;background:radial-gradient(ellipse at 50% 0,#1e3a5f,#0f172a 72%)}.sheet{position:relative;isolation:isolate;overflow:hidden;width:min(1180px,100%);min-height:780px;margin:auto;padding:42px 70px 34px;background:linear-gradient(145deg,#fffef9,#f8f3e5);border:1px solid #c99a39;outline:8px solid #152039;box-shadow:inset 0 0 0 7px #fffef9,inset 0 0 0 8px #dec788;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.sheet:before,.sheet:after{content:'';position:absolute;z-index:-1;width:230px;height:230px;border:1px solid #d6bd7a55;border-radius:50%}.sheet:before{top:-140px;left:-110px}.sheet:after{right:-110px;bottom:-145px}.brand{width:190px;height:auto;margin-bottom:8px}.eyebrow{color:#94670f;letter-spacing:.25em;text-transform:uppercase;font:700 11px Arial}.rule{display:flex;align-items:center;gap:12px;width:min(520px,90%);margin:15px auto;color:#c09331}.rule:before,.rule:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#c59a42)}.rule:after{transform:rotate(180deg)}.star{font-size:16px}.title{margin:6px 0 10px;font:500 clamp(32px,5vw,56px) Georgia,serif;letter-spacing:.02em;color:#182543}.copy{max-width:760px;margin:7px 0;color:#475569;font:16px/1.7 Arial,sans-serif}.recipient{margin:9px auto 5px;padding:0 25px 8px;border-bottom:1px solid #c7a45b;color:#9a6a13;font:italic 500 clamp(32px,5vw,48px) Georgia,serif;overflow-wrap:anywhere}.college{margin:0;color:#334155;font:600 16px Arial,sans-serif}.course{color:#68758a;font:italic 14px Arial,sans-serif}.achievement{display:flex;align-items:center;gap:12px;margin:18px 0;padding:12px 20px;border:1px solid #d9c48c;border-radius:40px;color:#526176;font:13px Arial,sans-serif}.achievement b{color:#94670f;font-size:17px}.date{margin:5px 0;color:#657187;font:12px Arial,sans-serif;letter-spacing:.05em}.signatures{display:grid;grid-template-columns:1fr;align-items:end;gap:20px;width:min(360px,100%);margin:18px auto 8px}.sig-block{display:flex;flex-direction:column;align-items:center;min-width:0}.sig-image{display:block;width:min(260px,100%);height:68px;object-fit:contain;object-position:center bottom}.sig-line{width:100%;max-width:290px;border-top:1px solid #7b8493;padding-top:8px}.sig-name{display:block;color:#17233c;font:700 15px Arial,sans-serif}.sig-role{display:block;margin-top:4px;color:#64748b;font:11px/1.45 Arial,sans-serif}.footer{margin-top:19px;color:#7b8493;font:10px Arial,sans-serif;letter-spacing:.06em}.certificate-id{margin-top:5px;color:#a3acb9;font:9px monospace}.actions{display:flex;justify-content:center;gap:10px;margin:18px}.actions button{padding:12px 18px;border:0;border-radius:9px;background:#10b981;color:white;font:700 13px Arial,sans-serif;cursor:pointer}@media(max-width:600px){.outer{padding:7px}.sheet{min-height:720px;padding:28px 20px 22px}.brand{width:155px}.copy{font-size:13px}.achievement{padding:10px 14px}.sig-image{height:52px}.sig-name{font-size:12px}.sig-role{font-size:9px}.actions{flex-direction:column}}@media print{html,body{background:white}.outer{min-height:0;padding:0;background:white}.sheet{width:100%;height:100vh;min-height:0;padding:12mm 18mm;border-width:2px;outline:5px solid #152039;print-color-adjust:exact;-webkit-print-color-adjust:exact;page-break-inside:avoid}.actions{display:none!important}@page{size:landscape;margin:9mm}}</style></head><body><main class="outer"><section class="sheet"><img class="brand" src="${logo}" alt="Orbit Focus Clock"/><div class="eyebrow">Focus with intention · Celebrate your progress</div><div class="rule"><span class="star">✦</span></div><h1 class="title">Study Achievement</h1><p class="copy">This certificate is proudly presented to</p><strong class="recipient">${escapeHtml(profile.name)}</strong><p class="college">${escapeHtml(profile.institution)}</p>${profile.course ? `<p class="course">${escapeHtml(profile.course)}</p>` : ''}<p class="copy">In recognition of completing every task in your personal study plan.<br/>Your steady effort and commitment deserve to be celebrated.</p><div class="achievement"><span>Tasks completed</span><b>${certificate.taskCount}</b><span>·</span><span>100% of your plan</span></div><p class="date">Awarded ${escapeHtml(new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(certificate.issuedAt)))}</p><div class="signatures"><div class="sig-block"><img class="sig-image" src="${signature}" alt="Signature of Lokendra Kumar"/><div class="sig-line"><strong class="sig-name">${creatorName}</strong><span class="sig-role">Founder &amp; Creator, Orbit Focus Clock</span></div></div></div><footer class="footer">A personal study achievement created with Orbit Focus Clock</footer><div class="certificate-id">Certificate ID · ${certificateId}</div></section><div class="actions"><button onclick="window.print()">Print / Save as PDF</button></div></main></body></html>`
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
-    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'orbit-focus-completion-certificate.html'; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+    const imageFrom = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => resolve(image)
+      image.onerror = () => reject(new Error('Could not prepare certificate artwork'))
+      image.src = src
+    })
+    try {
+      const [logoData, signatureData] = await Promise.all([toDataUrl('/orbit-logo-light.svg'), toDataUrl('/creator-signature.png')])
+      const [logo, signature] = await Promise.all([imageFrom(logoData), imageFrom(signatureData)])
+      const canvas = document.createElement('canvas')
+      canvas.width = 1800
+      canvas.height = 1273
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Your browser could not create the certificate image')
+      const center = canvas.width / 2
+      const drawText = (value: string, y: number, font: string, color: string, maxWidth = 1450) => {
+        ctx.font = font
+        ctx.fillStyle = color
+        ctx.textAlign = 'center'
+        const match = font.match(/(\d+(?:\.\d+)?)px/)
+        if (match) {
+          const base = Number(match[1])
+          const measured = ctx.measureText(value).width
+          if (measured > maxWidth) ctx.font = font.replace(`${base}px`, `${Math.max(24, Math.floor(base * maxWidth / measured))}px`)
+        }
+        ctx.fillText(value, center, y, maxWidth)
+      }
+      const background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
+      background.addColorStop(0, '#fffef9'); background.addColorStop(1, '#f8f3e5')
+      ctx.fillStyle = background; ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.strokeStyle = '#152039'; ctx.lineWidth = 18; ctx.strokeRect(22, 22, canvas.width - 44, canvas.height - 44)
+      ctx.strokeStyle = '#c99a39'; ctx.lineWidth = 3; ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84)
+      ctx.strokeStyle = '#dec788'; ctx.lineWidth = 2; ctx.strokeRect(57, 57, canvas.width - 114, canvas.height - 114)
+      ctx.drawImage(logo, center - 210, 90, 420, 108)
+      drawText('FOCUS WITH INTENTION  ·  CELEBRATE YOUR PROGRESS', 244, '700 17px Arial', '#94670f', 1400)
+      ctx.strokeStyle = '#c59a42'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(490, 286); ctx.lineTo(850, 286); ctx.moveTo(950, 286); ctx.lineTo(1310, 286); ctx.stroke()
+      drawText('✦', 294, '24px Georgia', '#bd912e', 60)
+      drawText('Study Achievement', 378, '500 66px Georgia', '#182543')
+      drawText('This certificate is proudly presented to', 432, '20px Arial', '#475569')
+      drawText(profile.name, 510, 'italic 58px Georgia', '#996a15', 1380)
+      ctx.strokeStyle = '#c7a45b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(360, 532); ctx.lineTo(1440, 532); ctx.stroke()
+      drawText(profile.institution, 574, '700 25px Arial', '#334155', 1420)
+      if (profile.course) drawText(profile.course, 615, 'italic 20px Arial', '#64748b', 1420)
+      drawText('In recognition of completing every task in your personal study plan.', 678, '20px Arial', '#475569', 1440)
+      drawText('Your steady effort and commitment deserve to be celebrated.', 711, '20px Arial', '#475569', 1440)
+      ctx.fillStyle = '#fffdf7'; ctx.strokeStyle = '#d9c48c'; ctx.lineWidth = 2
+      ctx.beginPath(); ctx.moveTo(594, 746); ctx.lineTo(1206, 746); ctx.quadraticCurveTo(1235, 746, 1235, 775); ctx.lineTo(1235, 775); ctx.quadraticCurveTo(1235, 804, 1206, 804); ctx.lineTo(594, 804); ctx.quadraticCurveTo(565, 804, 565, 775); ctx.lineTo(565, 775); ctx.quadraticCurveTo(565, 746, 594, 746); ctx.closePath(); ctx.fill(); ctx.stroke()
+      drawText(`Tasks completed  ·  ${certificate.taskCount}  ·  100% of your plan`, 783, '18px Arial', '#526176', 640)
+      drawText(`Awarded ${new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(certificate.issuedAt))}`, 851, '18px Arial', '#657187', 1400)
+      ctx.drawImage(signature, center - 110, 882, 220, 76)
+      ctx.strokeStyle = '#7b8493'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(center - 205, 962); ctx.lineTo(center + 205, 962); ctx.stroke()
+      drawText(creatorName, 991, '700 19px Arial', '#17233c', 700)
+      drawText('Founder & Creator, Orbit Focus Clock', 1020, '15px Arial', '#64748b', 900)
+      drawText('A personal study achievement  ·  Created with Orbit Focus Clock', 1092, '14px Arial', '#7b8493', 1400)
+      drawText(`Certificate ID · ORBIT-${new Date(certificate.issuedAt).getFullYear()}-${certificate.id.slice(0, 8).toUpperCase()}`, 1120, '13px monospace', '#98a1af', 1400)
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Certificate image export failed')), 'image/png'))
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = `orbit-study-certificate-${profile.name.trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'learner'}.png`
+      anchor.style.display = 'none'
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    } catch (error) {
+      console.error('Certificate image download failed', error)
+      window.alert('Could not prepare the certificate image. Please try Print / Save as PDF instead.')
+    }
   }
   const printCertificate = () => window.print()
 
@@ -123,6 +193,6 @@ export default function Planner() {
     </div>
     <section className="profile-card glass"><div className="planner-section-heading"><div><span className="micro-label">CERTIFICATE RECIPIENT</span><h2>Add your details</h2></div><UserRound size={19}/></div><p>Your name and college are required. These details are printed on your certificate and saved only in this browser.</p><div className="profile-fields"><label>Your full name <em>Required</em><input value={data.profile.name} onChange={event => updateProfile('name', event.target.value)} maxLength={80} placeholder="Enter the learner's name" autoComplete="name" required/></label><label>College name <em>Required</em><input value={data.profile.institution} onChange={event => updateProfile('institution', event.target.value)} maxLength={120} placeholder="Enter college or institution" autoComplete="organization" required/></label><label>Course or subject <span>Optional</span><input value={data.profile.course} onChange={event => updateProfile('course', event.target.value)} maxLength={100} placeholder="e.g. Biology study plan"/></label><label>About the learner <span>Optional</span><textarea value={data.profile.about} onChange={event => updateProfile('about', event.target.value)} maxLength={220} rows={2} placeholder="A short personal line"/></label></div></section>
     <section className="logo-download glass" aria-label="Orbit Focus Clock logo download"><div className="logo-download-copy"><span className="micro-label">MADE WITH ORBIT</span><h2>Orbit Focus Clock logo</h2><p>Download the project logo as a transparent PNG or scalable SVG.</p><div className="logo-download-actions"><a className="logo-download-button" href="/orbit-focus-clock-logo.png" download="orbit-focus-clock-logo.png"><Download size={16}/>Download PNG</a><a className="logo-vector-link" href="/orbit-logo.svg" download="orbit-focus-clock-logo.svg">Download SVG</a></div></div><div className="logo-download-preview"><img src="/orbit-focus-clock-logo.png" alt="Orbit Premium Focus Clock logo"/></div></section>
-    {showCertificate && data.certificate && <div className="certificate-backdrop" role="presentation" onClick={() => setShowCertificate(false)}><div className="certificate-dialog" role="dialog" aria-modal="true" aria-labelledby="certificate-title" onClick={event => event.stopPropagation()}><button className="certificate-close" onClick={() => setShowCertificate(false)} aria-label="Close certificate">×</button><div className="certificate-sheet"><div className="certificate-heading"><img src="/orbit-logo-light.svg" alt="Orbit Focus Clock"/><span>FOCUS WITH INTENTION · CELEBRATE YOUR PROGRESS</span></div><div className="certificate-ornament"><i/><span>✦</span><i/></div><h2 id="certificate-title">Study Achievement</h2><p className="certificate-presented">This certificate is proudly presented to</p><strong className="certificate-name">{data.certificate.profile.name}</strong><strong className="certificate-institution">{data.certificate.profile.institution}</strong>{data.certificate.profile.course && <p className="certificate-course">{data.certificate.profile.course}</p>}<p className="certificate-message">In recognition of completing every task in your personal study plan.<br/>Your steady effort and commitment deserve to be celebrated.</p><div className="certificate-achievement"><span>Tasks completed</span><b>{data.certificate.taskCount}</b><span>·</span><span>100% of your plan</span></div><p className="certificate-date">Awarded {new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(data.certificate.issuedAt))}</p><div className="certificate-signatures"><div><img src="/creator-signature.png" alt="Lokendra Kumar’s signature"/><strong>{creatorName}</strong><span>Founder &amp; Creator, Orbit Focus Clock</span></div></div><footer>A personal study achievement · Created with Orbit Focus Clock</footer><small>Certificate ID · ORBIT-{new Date(data.certificate.issuedAt).getFullYear()}-{data.certificate.id.slice(0, 8).toUpperCase()}</small></div><div className="certificate-actions"><button onClick={downloadCertificate}><Download size={16}/>Download certificate</button><button onClick={printCertificate}><Printer size={16}/>Print / Save as PDF</button></div></div></div>}
+    {showCertificate && data.certificate && <div className="certificate-backdrop" role="presentation" onClick={() => setShowCertificate(false)}><div className="certificate-dialog" role="dialog" aria-modal="true" aria-labelledby="certificate-title" onClick={event => event.stopPropagation()}><button className="certificate-close" onClick={() => setShowCertificate(false)} aria-label="Close certificate">×</button><div className="certificate-sheet"><div className="certificate-heading"><img src="/orbit-logo-light.svg" alt="Orbit Focus Clock"/><span>FOCUS WITH INTENTION · CELEBRATE YOUR PROGRESS</span></div><div className="certificate-ornament"><i/><span>✦</span><i/></div><h2 id="certificate-title">Study Achievement</h2><p className="certificate-presented">This certificate is proudly presented to</p><strong className="certificate-name">{data.certificate.profile.name}</strong><strong className="certificate-institution">{data.certificate.profile.institution}</strong>{data.certificate.profile.course && <p className="certificate-course">{data.certificate.profile.course}</p>}<p className="certificate-message">In recognition of completing every task in your personal study plan.<br/>Your steady effort and commitment deserve to be celebrated.</p><div className="certificate-achievement"><span>Tasks completed</span><b>{data.certificate.taskCount}</b><span>·</span><span>100% of your plan</span></div><p className="certificate-date">Awarded {new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(data.certificate.issuedAt))}</p><div className="certificate-signatures"><div><img src="/creator-signature.png" alt="Lokendra Kumar’s signature"/><strong>{creatorName}</strong><span>Founder &amp; Creator, Orbit Focus Clock</span></div></div><footer>A personal study achievement · Created with Orbit Focus Clock</footer><small>Certificate ID · ORBIT-{new Date(data.certificate.issuedAt).getFullYear()}-{data.certificate.id.slice(0, 8).toUpperCase()}</small></div><div className="certificate-actions"><button onClick={downloadCertificate}><Download size={16}/>Download certificate image</button><button onClick={printCertificate}><Printer size={16}/>Print / Save as PDF</button></div></div></div>}
   </div>
 }

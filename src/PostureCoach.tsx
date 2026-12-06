@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, CameraOff, Check, CircleHelp, ShieldCheck } from 'lucide-react'
+import { Camera, CameraOff, Check, CircleHelp, ShieldCheck, X } from 'lucide-react'
 import type { PoseLandmarker } from '@mediapipe/tasks-vision'
 
 type CoachState = 'idle' | 'loading' | 'active' | 'error'
@@ -8,7 +8,7 @@ type Cues = { neck: Cue; shoulders: Cue; torso: Cue; movement: Cue }
 const waitingCues: Cues = { neck: 'Waiting', shoulders: 'Waiting', torso: 'Waiting', movement: 'Waiting' }
 
 /** Pose cues are calculated on-device; camera frames are never stored or sent. */
-export default function PostureCoach({ compact = false, onSummary }: { compact?: boolean; onSummary?: (summary: string) => void }) {
+export default function PostureCoach({ compact = false, fullscreen = false, onSummary }: { compact?: boolean; fullscreen?: boolean; onSummary?: (summary: string) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
@@ -174,7 +174,7 @@ export default function PostureCoach({ compact = false, onSummary }: { compact?:
     <div className="posture-heading">
       <div className="posture-icon"><Camera size={18}/></div>
       <div><span className="micro-label">PRIVATE, ON-DEVICE CHECK</span><h3 id="posture-title">Sitting posture</h3></div>
-      <span className={`posture-live ${state}`}><i/>{state === 'active' ? 'LIVE' : state === 'loading' ? 'STARTING' : 'OFF'}</span>
+      <span className={`posture-live ${state}`}><i/>{state === 'active' ? 'LIVE' : state === 'loading' ? 'STARTING' : 'OFF'}</span>{fullscreen && (state === 'active' || state === 'loading') && <button className="posture-fullscreen-stop" onClick={stop} aria-label="Stop camera and turn posture analysis off" title="Stop camera"><CameraOff size={16}/><span>Stop</span><X size={14}/></button>}
     </div>
     <p className="posture-copy">Live cues check head/neck alignment, shoulder level, and upper-body position. This is a sitting reminder, not a medical assessment.</p>
     <div className={`posture-preview ${state === 'active' ? 'is-live' : ''}`}>
