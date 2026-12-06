@@ -44,6 +44,7 @@ export default function ExamCountdown() {
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(id) }, [])
   const remaining = useMemo(() => countdownParts(new Date(now), target), [now, target])
   const currentDay = inputValue(target).slice(0, 10)
+  const nowLabel = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(now))
   const targetLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(target)
   const applyDraft = (event: FormEvent) => {
     event.preventDefault()
@@ -66,8 +67,8 @@ export default function ExamCountdown() {
     <h1>GATE 2027<br/><em>countdown.</em></h1>
     <p className="section-intro">Keep your exam day in view. The countdown updates from the current time and stays saved on this device.</p>
     <div className="exam-countdown-card glass">
-      <div className="exam-countdown-heading"><span className="exam-icon"><GraduationCap size={22}/></span><div><span className="micro-label">GATE 2027 · IIT MADRAS</span><h2>{remaining.reached ? 'Your exam day is here' : 'Time until your exam'}</h2></div><span className="exam-live"><i/>LIVE</span></div>
-      <div className="exam-date-label"><CalendarDays size={16}/><span>{targetLabel}</span></div>
+      <div className="exam-countdown-heading"><span className="exam-icon"><GraduationCap size={22}/></span><div><span className="micro-label">GATE 2027 · IIT MADRAS</span><h2>{remaining.reached ? 'Your exam day is here' : 'Time left from now'}</h2></div><span className="exam-live"><i/>LIVE</span></div>
+      <div className="exam-clock-context"><span>COUNTING FROM TODAY · LIVE LOCAL TIME</span><strong>{nowLabel}</strong></div><div className="exam-date-label"><CalendarDays size={16}/><span>Exam target · {targetLabel}</span></div>
       <div className="exam-countdown-units" aria-label="Time remaining" aria-live="off">{units.map(([label, value]) => <div className="exam-countdown-unit" key={label}><strong>{pad(value)}</strong><span>{label}</span></div>)}</div>
       <p className="exam-countdown-note">{remaining.reached ? 'You can select another listed exam date below.' : 'Months · days · hours · minutes · seconds — recalculated from the exact target time.'}</p>
     </div>
