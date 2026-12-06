@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Award, CalendarDays, Check, ChevronLeft, ChevronRight, Download, Plus, Printer, Trash2, UserRound } from 'lucide-react'
+import { Award, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Download, Pencil, Plus, Printer, Trash2, UserRound, X } from 'lucide-react'
 
-type Task = { id: string; title: string; details: string; date: string; done: boolean }
+type TaskPriority = 'low' | 'normal' | 'high'
+type Task = { id: string; title: string; details: string; date: string; done: boolean; time?: string; priority?: TaskPriority }
 type Profile = { name: string; about: string; course: string; institution: string }
 type Certificate = { id: string; issuedAt: string; taskCount: number; titles: string[]; profile: Profile }
 type PlannerData = { tasks: Task[]; profile: Profile; certificate: Certificate | null }
@@ -15,7 +16,7 @@ function loadPlanner(): PlannerData {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}') as Partial<PlannerData>
     const profile = raw.profile && typeof raw.profile === 'object' ? { ...defaultProfile, ...raw.profile } : { ...defaultProfile }
     if (profile.name === creatorName) profile.name = ''
-    const tasks = Array.isArray(raw.tasks) ? raw.tasks.filter((task): task is Task => !!task && typeof task.id === 'string' && typeof task.title === 'string' && typeof task.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(task.date) && typeof task.done === 'boolean').slice(0, 500) : []
+    const tasks = Array.isArray(raw.tasks) ? raw.tasks.filter((task): task is Task => !!task && typeof task.id === 'string' && typeof task.title === 'string' && typeof task.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(task.date) && typeof task.done === 'boolean').slice(0, 500).map(task => ({ ...task, time: typeof task.time === 'string' ? task.time : '', priority: task.priority === 'low' || task.priority === 'high' ? task.priority : 'normal' as const })) : []
     const savedCertificate = raw.certificate && typeof raw.certificate.id === 'string' ? raw.certificate as Certificate : null
     const certificate = savedCertificate?.profile?.name && savedCertificate.profile.name !== creatorName && savedCertificate.profile.institution?.trim() ? savedCertificate : null
     return { tasks, profile, certificate }
@@ -31,6 +32,10 @@ export default function Planner() {
   const [month, setMonth] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1) })
   const [title, setTitle] = useState('')
   const [details, setDetails] = useState('')
+  const [taskTime, setTaskTime] = useState('')
+  const [taskPriority, setTaskPriority] = useState<TaskPriority>('normal')
+  const [taskFilter, setTaskFilter] = useState<'all' | 'pending' | 'completed'>('all')
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
   const [showCertificate, setShowCertificate] = useState(false)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(data)) } catch (error) { console.warn('Planner could not be saved on this device', error) } }, [data])
   useEffect(() => {
@@ -45,7 +50,8 @@ export default function Planner() {
     const start = new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay())
     return Array.from({ length: 42 }, (_, index) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + index))
   }, [month])
-  const dayTasks = data.tasks.filter(task => task.date === selectedDate).sort((a, b) => Number(a.done) - Number(b.done))
+  const dayTasks = data.tasks.filter(task => task.date === selectedDate).sort((a, b) => Number(a.done) - Number(b.done) || (a.time || '').localeCompare(b.time || ''))
+  const visibleDayTasks = dayTasks.filter(task => taskFilter === 'all' || (taskFilter === 'pending' ? !task.done : task.done))
   const completed = data.tasks.filter(task => task.done).length
   const allComplete = data.tasks.length > 0 && completed === data.tasks.length
   const selectedDateLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${selectedDate}T12:00:00`))
@@ -59,9 +65,15 @@ export default function Planner() {
     event.preventDefault()
     const cleanTitle = title.trim()
     if (!cleanTitle) return
-    setData(current => ({ ...current, tasks: [{ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, title: cleanTitle, details: details.trim(), date: selectedDate, done: false }, ...current.tasks], certificate: null }))
-    setTitle(''); setDetails('')
+    if (editingTaskId) {
+      setData(current => ({ ...current, tasks: current.tasks.map(task => task.id === editingTaskId ? { ...task, title: cleanTitle, details: details.trim(), time: taskTime, priority: taskPriority } : task) }))
+    } else {
+      setData(current => ({ ...current, tasks: [{ id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, title: cleanTitle, details: details.trim(), date: selectedDate, done: false, time: taskTime, priority: taskPriority }, ...current.tasks], certificate: null }))
+    }
+    setTitle(''); setDetails(''); setTaskTime(''); setTaskPriority('normal'); setEditingTaskId(null)
   }
+  const startTaskEdit = (task: Task) => { setEditingTaskId(task.id); setTitle(task.title); setDetails(task.details); setTaskTime(task.time || ''); setTaskPriority(task.priority || 'normal') }
+  const cancelTaskEdit = () => { setEditingTaskId(null); setTitle(''); setDetails(''); setTaskTime(''); setTaskPriority('normal') }
   const toggleTask = (taskId: string) => {
     const tasks = data.tasks.map(task => task.id === taskId ? { ...task, done: !task.done } : task)
     const done = tasks.length > 0 && tasks.every(task => task.done)
@@ -182,13 +194,13 @@ export default function Planner() {
       <section className="planner-calendar glass" aria-label="Study calendar">
         <div className="planner-section-heading"><div><span className="micro-label">YOUR STUDY CALENDAR</span><h2>{new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month)}</h2></div><div className="calendar-arrows"><button aria-label="Previous month" onClick={() => setMonth(value => new Date(value.getFullYear(), value.getMonth() - 1, 1))}><ChevronLeft size={18}/></button><button aria-label="Next month" onClick={() => setMonth(value => new Date(value.getFullYear(), value.getMonth() + 1, 1))}><ChevronRight size={18}/></button></div></div>
         <div className="calendar-grid calendar-weekdays">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => <span key={day}>{day}</span>)}</div>
-        <div className="calendar-grid calendar-days">{days.map(date => { const key = localKey(date); const tasks = data.tasks.filter(task => task.date === key); return <button key={key} className={`calendar-day ${date.getMonth() !== month.getMonth() ? 'outside' : ''} ${key === selectedDate ? 'selected' : ''} ${key === freshDate() ? 'today' : ''}`} onClick={() => { setSelectedDate(key); if (date.getMonth() !== month.getMonth()) setMonth(new Date(date.getFullYear(), date.getMonth(), 1)) }} aria-label={`${new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(date)}${tasks.length ? `, ${tasks.length} tasks` : ''}`}><span>{date.getDate()}</span>{tasks.length > 0 && <i className={tasks.every(task => task.done) ? 'all-done' : ''}/>}</button> })}</div>
+        <div className="calendar-grid calendar-days">{days.map(date => { const key = localKey(date); const tasks = data.tasks.filter(task => task.date === key); return <button key={key} className={`calendar-day ${date.getMonth() !== month.getMonth() ? 'outside' : ''} ${key === selectedDate ? 'selected' : ''} ${key === freshDate() ? 'today' : ''}`} onClick={() => { if (editingTaskId) cancelTaskEdit(); setSelectedDate(key); if (date.getMonth() !== month.getMonth()) setMonth(new Date(date.getFullYear(), date.getMonth(), 1)) }} aria-label={`${new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(date)}${tasks.length ? `, ${tasks.length} tasks` : ''}`}><span>{date.getDate()}</span>{tasks.length > 0 && <i className={tasks.every(task => task.done) ? 'all-done' : ''}/>}</button> })}</div>
         <div className="calendar-legend"><span><i/>Tasks planned</span><span><i className="all-done"/>All done</span><button onClick={() => { setSelectedDate(freshDate()); setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1)) }}>Today</button></div>
       </section>
       <section className="planner-tasks glass" aria-label="Tasks for selected date">
         <div className="planner-section-heading"><div><span className="micro-label">DAY PLAN</span><h2>{selectedDateLabel}</h2></div><CalendarDays size={19}/></div>
-        <form className="task-form" onSubmit={addTask}><label htmlFor="study-task-title">Add a study task</label><input id="study-task-title" value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Revise chapter 4" maxLength={100} required/><textarea value={details} onChange={event => setDetails(event.target.value)} placeholder="Notes or a small goal (optional)" rows={2} maxLength={300}/><button className="start-button" type="submit"><Plus size={16}/>Add task for this day</button></form>
-        <div className="task-list">{dayTasks.length ? dayTasks.map(task => <article className={`task-item ${task.done ? 'done' : ''}`} key={task.id}><button className="task-check" onClick={() => toggleTask(task.id)} aria-label={task.done ? `Mark ${task.title} incomplete` : `Complete ${task.title}`}>{task.done && <Check size={15}/>}</button><div className="task-copy"><strong>{task.title}</strong>{task.details && <p>{task.details}</p>}</div><button className="task-delete" onClick={() => deleteTask(task.id)} aria-label={`Delete ${task.title}`}><Trash2 size={15}/></button></article>) : <div className="planner-empty"><CalendarDays size={22}/><span>No tasks planned for this day yet.</span></div>}</div>
+        <form className="task-form" onSubmit={addTask}><label htmlFor="study-task-title">{editingTaskId ? 'Edit study task' : 'Add a study task'}</label><input id="study-task-title" value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Revise chapter 4" maxLength={100} required/><textarea value={details} onChange={event => setDetails(event.target.value)} placeholder="Notes or a small goal (optional)" rows={2} maxLength={300}/><div className="task-planning-options"><label htmlFor="study-task-time">Time<input id="study-task-time" type="time" value={taskTime} onChange={event => setTaskTime(event.target.value)}/></label><label htmlFor="study-task-priority">Priority<select id="study-task-priority" value={taskPriority} onChange={event => setTaskPriority(event.target.value as TaskPriority)}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label></div><div className="task-form-actions"><button className="start-button" type="submit">{editingTaskId ? <Check size={16}/> : <Plus size={16}/>} {editingTaskId ? 'Save task' : 'Add task for this day'}</button>{editingTaskId && <button className="cancel-task-edit" type="button" onClick={cancelTaskEdit}><X size={15}/>Cancel</button>}</div></form>
+        <div className="task-filters" role="group" aria-label="Filter day plan">{(['all', 'pending', 'completed'] as const).map(filter => <button key={filter} className={taskFilter === filter ? 'active' : ''} onClick={() => setTaskFilter(filter)}>{filter === 'all' ? `All ${dayTasks.length}` : filter === 'pending' ? `To do ${dayTasks.filter(task => !task.done).length}` : `Done ${dayTasks.filter(task => task.done).length}`}</button>)}</div><div className="task-list">{visibleDayTasks.length ? visibleDayTasks.map(task => <article className={`task-item ${task.done ? 'done' : ''}`} key={task.id}><button className="task-check" onClick={() => toggleTask(task.id)} aria-label={task.done ? `Mark ${task.title} incomplete` : `Complete ${task.title}`}>{task.done && <Check size={15}/>}</button><div className="task-copy"><div className="task-title-row"><strong>{task.title}</strong><span className={`task-priority ${task.priority || 'normal'}`}>{task.priority || 'normal'}</span></div>{(task.time || task.details) && <p>{task.time && <span className="task-time"><Clock3 size={12}/>{task.time}</span>}{task.details && <span>{task.details}</span>}</p>}</div><button className="task-edit" onClick={() => startTaskEdit(task)} aria-label={`Edit ${task.title}`}><Pencil size={15}/></button><button className="task-delete" onClick={() => deleteTask(task.id)} aria-label={`Delete ${task.title}`}><Trash2 size={15}/></button></article>) : <div className="planner-empty"><CalendarDays size={22}/><span>{dayTasks.length ? 'No tasks match this filter.' : 'No tasks planned for this day yet.'}</span></div>}</div>
       </section>
     </div>
     <section className="profile-card glass"><div className="planner-section-heading"><div><span className="micro-label">CERTIFICATE RECIPIENT</span><h2>Add your details</h2></div><UserRound size={19}/></div><p>Your name and college are required. These details are printed on your certificate and saved only in this browser.</p><div className="profile-fields"><label>Your full name <em>Required</em><input value={data.profile.name} onChange={event => updateProfile('name', event.target.value)} maxLength={80} placeholder="Enter the learner's name" autoComplete="name" required/></label><label>College name <em>Required</em><input value={data.profile.institution} onChange={event => updateProfile('institution', event.target.value)} maxLength={120} placeholder="Enter college or institution" autoComplete="organization" required/></label><label>Course or subject <span>Optional</span><input value={data.profile.course} onChange={event => updateProfile('course', event.target.value)} maxLength={100} placeholder="e.g. Biology study plan"/></label><label>About the learner <span>Optional</span><textarea value={data.profile.about} onChange={event => updateProfile('about', event.target.value)} maxLength={220} rows={2} placeholder="A short personal line"/></label></div></section>
