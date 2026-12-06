@@ -8,7 +8,7 @@ type Cues = { neck: Cue; shoulders: Cue; torso: Cue }
 const waitingCues: Cues = { neck: 'Waiting', shoulders: 'Waiting', torso: 'Waiting' }
 
 /** Pose cues are calculated on-device; camera frames are never stored or sent. */
-export default function PostureCoach() {
+export default function PostureCoach({ compact = false }: { compact?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
@@ -161,7 +161,7 @@ export default function PostureCoach() {
     }
   }
 
-  return <section className="posture-card glass" aria-labelledby="posture-title">
+  return <section className={`posture-card glass ${compact ? 'posture-compact' : ''}`} aria-labelledby="posture-title">
     <div className="posture-heading">
       <div className="posture-icon"><Camera size={18}/></div>
       <div><span className="micro-label">PRIVATE, ON-DEVICE CHECK</span><h3 id="posture-title">Sitting posture</h3></div>

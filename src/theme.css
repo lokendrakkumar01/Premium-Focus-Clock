@@ -187,6 +187,22 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .posture-cue strong{font-size:10px;color:#94a3b8}
 .posture-cue.good strong{color:#6ee7b7}
 .posture-cue.adjust strong{color:#fbbf24}
+.fullscreen-posture{position:fixed;z-index:45;top:max(62px,calc(env(safe-area-inset-top) + 54px));right:clamp(10px,2vw,30px);width:min(260px,26vw);max-height:calc(100dvh - 80px);overflow:auto}
+.posture-compact{padding:10px;margin:0;border-radius:12px;background:#0f172aef;box-shadow:0 12px 35px #02061799}
+.posture-compact .posture-heading{gap:7px}
+.posture-compact .posture-icon{width:29px;height:29px;border-radius:8px}
+.posture-compact .posture-heading h3{font-size:12px}
+.posture-compact .posture-heading .micro-label{font-size:7px;letter-spacing:.8px}
+.posture-compact .posture-live{font-size:7px}
+.posture-compact .posture-copy,.posture-compact .posture-tip,.posture-compact .posture-feedback,.posture-compact .posture-actions>span{display:none}
+.posture-compact .posture-preview{min-height:0;max-height:none;aspect-ratio:16/8;margin-top:8px}
+.posture-compact .posture-placeholder{gap:5px;font-size:9px}
+.posture-compact .posture-cues{gap:4px;margin-top:7px}
+.posture-compact .posture-cue{padding:6px 4px;gap:3px;font-size:8px}
+.posture-compact .posture-cue strong{font-size:8px}
+.posture-compact .posture-actions{margin-top:7px}
+.posture-compact .posture-button{width:100%;min-height:34px;padding:0 8px;font-size:10px}
+.local-clock-location{margin-top:9px;padding-top:9px;border-top:1px solid #ffffff12;color:#93c5fd}
 
 /* Keep the fullscreen clock centered as one unbroken row on every screen. */
 .app.expanded .main{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;overflow:hidden;padding:0}
@@ -243,6 +259,7 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .world-clock-location strong{overflow:hidden;color:var(--text-primary);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
 .world-clock-location small{overflow:hidden;color:var(--text-secondary);font:10px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
 .world-clock-location>b{color:#a7f3d0;font:600 14px 'DM Mono',monospace;white-space:nowrap}
+
 .world-clock-search{display:flex;align-items:center;gap:9px;margin-top:10px;padding:0 11px;min-height:43px;border:1px solid #ffffff1c;border-radius:9px;background:#0b1220;color:#94a3b8}
 .world-clock-search:focus-within{border-color:#f59e0b88;box-shadow:0 0 0 3px #f59e0b12}
 .world-clock-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-size:12px}
@@ -263,6 +280,8 @@ h1 em{background:linear-gradient(95deg,#fbbf24,#34d399);background-clip:text;-we
 .posture-tip{margin:12px 0 0;font-size:11px}
 .spin{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:620px){.posture-card{padding:15px;margin:15px 0}.posture-preview{min-height:135px;aspect-ratio:4/3}.posture-actions{gap:10px}.posture-feedback{font-size:12px}.posture-cue{padding:8px 7px;font-size:10px}.posture-cue strong{font-size:9px}.world-clock-panel{padding:10px;margin:2px 0 6px}.world-clock-location strong{font-size:11px}.world-clock-search{min-height:46px}.world-clock-results{max-height:32vh}}
+@media(max-width:620px){.fullscreen-posture{top:max(54px,calc(env(safe-area-inset-top) + 48px));right:8px;width:min(168px,42vw);max-height:36dvh}.posture-compact{padding:7px}.posture-compact .posture-heading{gap:5px}.posture-compact .posture-icon{width:24px;height:24px}.posture-compact .posture-heading h3{font-size:10px}.posture-compact .posture-cue{font-size:7px;padding:5px 2px}.posture-compact .posture-cue strong{font-size:7px}}
+@media(orientation:landscape) and (max-height:500px){.fullscreen-posture{top:38px;right:8px;width:min(200px,26vw);max-height:calc(100dvh - 44px)}.posture-compact{padding:6px}.posture-compact .posture-preview{aspect-ratio:16/6;margin-top:4px}.posture-compact .posture-actions{margin-top:4px}}
 @media(orientation:landscape) and (max-height:500px){
   .expanded .main{padding:0 8px;overflow:hidden}
   .expanded .content,.expanded .home-content,.expanded .focus-layout{height:100%;min-height:0}
